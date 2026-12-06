@@ -1,0 +1,10 @@
+.venv/
+__pycache__/
+.pytest_cache/
+*.pyc
+artifacts/
+checkpoints/
+runs/
+/sisFall_dataset/
+*.csv
+data/
