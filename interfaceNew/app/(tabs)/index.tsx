@@ -1,5 +1,6 @@
-import { useRef } from "react";
+import { useCallback, useRef } from "react";
 import { useRouter } from "expo-router";
+import { useFocusEffect } from "@react-navigation/native";
 import { StyleSheet, View, ScrollView } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 
@@ -7,6 +8,7 @@ import { ThemedText } from "@/components/themed-text";
 import { ThemedView } from "@/components/themed-view";
 import { Card, Button } from "@/components/ui";
 import { StatusBadge } from "@/src/components/common/StatusBadge";
+import { useFallEvent } from "@/src/state/use-fall-event";
 import { useThemeColor } from "@/hooks/use-theme-color";
 import { Spacing, BorderRadius, Palette } from "@/constants/theme";
 import {
@@ -17,9 +19,16 @@ import {
 export default function HomeScreen() {
   const router = useRouter();
   const insets = useSafeAreaInsets();
+  const event = useFallEvent();
   const navigatingRef = useRef(false);
   const primaryLight = useThemeColor({}, "primaryLight");
   const accentLight = useThemeColor({}, "accentLight");
+
+  useFocusEffect(
+    useCallback(() => {
+      navigatingRef.current = false;
+    }, []),
+  );
 
   const handleStartMonitoring = (): void => {
     if (navigatingRef.current) {
@@ -38,12 +47,7 @@ export default function HomeScreen() {
   };
 
   return (
-    <ThemedView
-      style={styles.container}
-      onTouchStart={() => {
-        handleStartMonitoring();
-      }}
-    >
+    <ThemedView style={styles.container}>
       <ScrollView
         style={styles.scrollView}
         contentContainerStyle={[
@@ -70,7 +74,7 @@ export default function HomeScreen() {
           <View style={styles.statusHeader}>
             <ThemedText type="label">Current Status</ThemedText>
           </View>
-          <StatusBadge state={getFallEvent().state} />
+          <StatusBadge state={event.state} />
         </Card>
 
         {/* Main Action Card */}
