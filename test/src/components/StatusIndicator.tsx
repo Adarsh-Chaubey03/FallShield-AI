@@ -17,26 +17,30 @@ export const StatusIndicator: React.FC<StatusIndicatorProps> = memo(({
   isRecording,
   message,
 }) => {
-  const getStatusColor = () => {
-    if (!sensorsAvailable) return COLORS.error;
-    if (isRecording) return COLORS.recording;
-    return COLORS.success;
-  };
-
-  const getStatusText = () => {
-    if (!sensorsAvailable) return 'Sensors Unavailable';
-    if (isRecording) return 'Recording...';
-    return 'Ready';
-  };
-
-  const statusColor = getStatusColor();
+  const statusColor = !sensorsAvailable
+    ? COLORS.error
+    : isRecording
+      ? COLORS.recording
+      : COLORS.success;
+  const statusText = !sensorsAvailable
+    ? 'Sensors Unavailable'
+    : isRecording
+      ? 'Recording...'
+      : 'Ready';
 
   return (
-    <View style={[styles.container, { borderColor: statusColor + '50' }]}>
-      <View style={[styles.dot, { backgroundColor: statusColor }]} />
+    <View
+      style={[styles.container, { borderColor: statusColor + '50' }]}
+      accessibilityRole="text"
+      accessibilityLabel={message ? `${statusText}. ${message}` : statusText}
+      accessibilityLiveRegion="polite"
+    >
+      <View style={[styles.dotContainer, { backgroundColor: statusColor + '20' }]}>
+        <View style={[styles.dot, { backgroundColor: statusColor }]} />
+      </View>
       <View style={styles.textContainer}>
         <Text style={[styles.statusText, { color: statusColor }]}>
-          {getStatusText()}
+          {statusText}
         </Text>
         {message && (
           <Text style={styles.messageText}>{message}</Text>
@@ -50,24 +54,34 @@ const styles = StyleSheet.create({
   container: {
     flexDirection: 'row',
     alignItems: 'center',
-    backgroundColor: COLORS.surface,
-    paddingHorizontal: SPACING.md,
+    alignSelf: 'flex-start',
+    flexShrink: 1,
+    backgroundColor: COLORS.surfaceLight,
+    paddingHorizontal: SPACING.sm,
     paddingVertical: SPACING.sm,
     borderRadius: RADIUS.full,
     borderWidth: 1,
     gap: SPACING.sm,
   },
+  dotContainer: {
+    width: 20,
+    height: 20,
+    borderRadius: 10,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
   dot: {
-    width: 10,
-    height: 10,
-    borderRadius: 5,
+    width: 8,
+    height: 8,
+    borderRadius: 4,
   },
   textContainer: {
-    flex: 1,
+    flexShrink: 1,
   },
   statusText: {
     fontSize: FONT_SIZES.sm,
     fontWeight: '600',
+    flexShrink: 1,
   },
   messageText: {
     fontSize: FONT_SIZES.xs,

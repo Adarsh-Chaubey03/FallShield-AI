@@ -1,5 +1,6 @@
-import { useEffect, useState, useCallback, useRef } from "react";
+import { useState, useCallback, useRef } from "react";
 import { useRouter } from "expo-router";
+import { useFocusEffect } from "@react-navigation/native";
 import { ScrollView, StyleSheet, View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 
@@ -374,41 +375,43 @@ export default function MonitoringScreen() {
     [appendMonitoringLog, tryReleasePendingPotentialFall],
   );
 
-  useEffect(() => {
-    // Reset edge filter and clear buffer when monitoring starts
-    resetEdgeFilter();
-    sensorWindowStore.clear();
-    inTriggerRangeRef.current = false;
-    pendingPotentialFallRef.current = null;
-    setMonitoringLogs([]);
-    appendMonitoringLog(`API base resolved to ${apiBaseUrl}`);
+  useFocusEffect(
+    useCallback(() => {
+      // Reset edge filter and clear buffer when monitoring starts
+      resetEdgeFilter();
+      sensorWindowStore.clear();
+      inTriggerRangeRef.current = false;
+      pendingPotentialFallRef.current = null;
+      setMonitoringLogs([]);
+      appendMonitoringLog(`API base resolved to ${apiBaseUrl}`);
 
-    void (async () => {
-      try {
-        const health = await getHealth();
-        appendMonitoringLog(
-          `Backend health check OK: ${health.status} @ ${health.timestamp}`,
-        );
-      } catch {
-        appendMonitoringLog(
-          "Backend health check FAILED: verify API base URL/device network/server status",
-        );
+      void (async () => {
+        try {
+          const health = await getHealth();
+          appendMonitoringLog(
+            `Backend health check OK: ${health.status} @ ${health.timestamp}`,
+          );
+        } catch {
+          appendMonitoringLog(
+            "Backend health check FAILED: verify API base URL/device network/server status",
+          );
+        }
+      })();
+
+      // Start sensor monitoring
+      services.sensorAdapter.start(handleSensorSample);
+
+      // Ensure we're in MONITORING state
+      const { state } = getFallEvent();
+      if (state === "IDLE") {
+        transitionFallEvent("MONITORING", "Monitoring screen activated");
       }
-    })();
 
-    // Start sensor monitoring
-    services.sensorAdapter.start(handleSensorSample);
-
-    // Ensure we're in MONITORING state
-    const { state } = getFallEvent();
-    if (state === "IDLE") {
-      transitionFallEvent("MONITORING", "Monitoring screen activated");
-    }
-
-    return () => {
-      services.sensorAdapter.stop();
-    };
-  }, [appendMonitoringLog, apiBaseUrl, handleSensorSample]);
+      return () => {
+        services.sensorAdapter.stop();
+      };
+    }, [appendMonitoringLog, apiBaseUrl, handleSensorSample]),
+  );
 
   const handleSimulateCandidate = (): void => {
     const { state } = getFallEvent();
