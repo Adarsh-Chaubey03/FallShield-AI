@@ -21,6 +21,65 @@ interface LabelSelectorProps {
 
 const LABELS: EventLabel[] = ['phone_drop', 'phone_placed_on_table', 'random_movement'];
 
+interface LabelOptionProps {
+  label: EventLabel;
+  isSelected: boolean;
+  onSelectLabel: (label: EventLabel) => void;
+  disabled: boolean;
+}
+
+const LabelOption: React.FC<LabelOptionProps> = memo(({
+  label,
+  isSelected,
+  onSelectLabel,
+  disabled,
+}) => {
+  const labelColor = getLabelColor(label);
+
+  return (
+    <TouchableOpacity
+      style={[
+        styles.labelButton,
+        isSelected && styles.labelButtonSelected,
+        isSelected && { borderColor: labelColor },
+        disabled && styles.labelButtonDisabled,
+      ]}
+      onPress={() => onSelectLabel(label)}
+      disabled={disabled}
+      activeOpacity={0.7}
+      accessibilityLabel={`Select ${LABEL_DISPLAY_NAMES[label]}`}
+      accessibilityRole="button"
+      accessibilityState={{ selected: isSelected }}
+    >
+      <View
+        style={[
+          styles.labelIndicator,
+          { backgroundColor: labelColor },
+          isSelected && styles.labelIndicatorSelected,
+        ]}
+      />
+      <View style={styles.labelTextContainer}>
+        <Text
+          style={[
+            styles.labelText,
+            isSelected && styles.labelTextSelected,
+          ]}
+        >
+          {LABEL_DISPLAY_NAMES[label]}
+        </Text>
+        <Text style={styles.labelDescription}>
+          {getLabelDescription(label)}
+        </Text>
+      </View>
+      {isSelected && (
+        <View style={[styles.checkmark, { backgroundColor: labelColor }]}>
+          <Text style={styles.checkmarkText}>✓</Text>
+        </View>
+      )}
+    </TouchableOpacity>
+  );
+});
+
 export const LabelSelector: React.FC<LabelSelectorProps> = memo(({
   selectedLabel,
   onSelectLabel,
@@ -33,57 +92,22 @@ export const LabelSelector: React.FC<LabelSelectorProps> = memo(({
 
       <View style={styles.labelsContainer}>
         {LABELS.map((label) => {
-          const isSelected = selectedLabel === label;
-          const labelColor = getLabelColor(label);
-
           return (
-            <TouchableOpacity
+            <LabelOption
               key={label}
-              style={[
-                styles.labelButton,
-                isSelected && styles.labelButtonSelected,
-                isSelected && { borderColor: labelColor },
-                disabled && styles.labelButtonDisabled,
-              ]}
-              onPress={() => onSelectLabel(label)}
+              label={label}
+              isSelected={selectedLabel === label}
+              onSelectLabel={onSelectLabel}
               disabled={disabled}
-              activeOpacity={0.7}
-              accessibilityLabel={`Select ${LABEL_DISPLAY_NAMES[label]}`}
-              accessibilityRole="button"
-              accessibilityState={{ selected: isSelected }}
-            >
-              <View
-                style={[
-                  styles.labelIndicator,
-                  { backgroundColor: labelColor },
-                  isSelected && styles.labelIndicatorSelected,
-                ]}
-              />
-              <View style={styles.labelTextContainer}>
-                <Text
-                  style={[
-                    styles.labelText,
-                    isSelected && styles.labelTextSelected,
-                  ]}
-                >
-                  {LABEL_DISPLAY_NAMES[label]}
-                </Text>
-                <Text style={styles.labelDescription}>
-                  {getLabelDescription(label)}
-                </Text>
-              </View>
-              {isSelected && (
-                <View style={[styles.checkmark, { backgroundColor: labelColor }]}>
-                  <Text style={styles.checkmarkText}>✓</Text>
-                </View>
-              )}
-            </TouchableOpacity>
+            />
           );
         })}
       </View>
     </View>
   );
 });
+
+LabelOption.displayName = 'LabelOption';
 
 function getLabelDescription(label: EventLabel): string {
   switch (label) {
